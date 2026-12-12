@@ -91,6 +91,8 @@ public final class GameView extends View implements GestureController.Sink {
 
     public void startGame(boolean practice) {
         engine.start();
+        engine.resume();          // a restart out of the pause menu must unmute the mixer
+        tutorialEnding = false;
         world.start(practice);
         tutorial = practice;
         tutorialStep = 0;
