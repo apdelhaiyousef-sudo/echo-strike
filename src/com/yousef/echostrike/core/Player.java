@@ -14,6 +14,7 @@ public final class Player {
     public float reloadLeft;
     public float reloadTotal;
     public boolean walking;
+    public boolean ammoWarned;
 
     public Player() {
         weapons = new Weapon[]{
@@ -35,6 +36,7 @@ public final class Player {
         reloadLeft = 0;
         reloadTotal = 0;
         walking = false;
+        ammoWarned = false;
         for (Weapon w : weapons) w.ammo = w.magSize;
     }
 }

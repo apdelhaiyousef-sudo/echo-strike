@@ -330,6 +330,7 @@ public class MainActivity extends Activity implements GameView.Listener {
     }
 
     private void startPlay(boolean tutorial) {
+        if (!tutorial && !prefs.tutorialDone()) tutorial = true;   // first run teaches itself
         hideScreens();
         if (game == null) {
             game = new GameView(this, bank, speaker, this);

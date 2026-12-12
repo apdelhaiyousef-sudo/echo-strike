@@ -121,6 +121,7 @@ public final class World {
                 p.reloadLeft = 0f;
                 Weapon w = p.weapon();
                 w.ammo = w.magSize;
+                p.ammoWarned = false;
                 sfx(bank.reloadSound, p.x, p.z, 0.5f);
                 speak("Reloaded. " + w.ammo + " " + w.ammoWord() + ".");
             }
@@ -240,6 +241,10 @@ public final class World {
         }
         w.ammo--;
         p.fireCooldown = w.fireInterval;
+        if (!p.ammoWarned && w.ammo <= Math.max(1, w.magSize / 4)) {
+            p.ammoWarned = true;
+            speak("Ammo low, " + w.ammo + " " + w.ammoWord() + ".");
+        }
         Sound s = w.name.equals("Pistol") ? bank.pistolShot
                 : w.name.equals("Rifle") ? bank.rifleShot : bank.shotgunShot;
         sfx(s, p.x, p.z, 1f);
@@ -334,6 +339,7 @@ public final class World {
         p.weaponIndex = (p.weaponIndex + dir + p.weapons.length) % p.weapons.length;
         p.fireCooldown = Math.max(p.fireCooldown, 0.25f);
         p.reloadLeft = 0f;
+        p.ammoWarned = false;
         Weapon w = p.weapon();
         sfx(bank.uiBlip, p.x, p.z, 0.5f);
         speak(w.name + ". " + w.ammo + " " + w.ammoWord() + ".");
