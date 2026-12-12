@@ -66,12 +66,12 @@ public class AudioDemo {
         writeLE(w, 36 + pcm.length);
         w.writeBytes("WAVEfmt ");
         writeLE(w, 16);
-        writeLE(w, 1);
-        writeLE(w, 2);
+        writeLE16(w, 1);            // PCM
+        writeLE16(w, 2);            // stereo
         writeLE(w, rate);
-        writeLE(w, rate * 4);
-        writeLE(w, 4);
-        writeLE(w, 16);
+        writeLE(w, rate * 4);       // byte rate
+        writeLE16(w, 4);            // block align
+        writeLE16(w, 16);           // bits per sample
         w.writeBytes("data");
         writeLE(w, pcm.length);
         w.write(pcm);
@@ -83,6 +83,11 @@ public class AudioDemo {
             System.out.printf("second %d: left %.3f  right %.3f  %s%n", s, l, r,
                     l > r * 1.3 ? "LEFT" : r > l * 1.3 ? "RIGHT" : "centred");
         }
+    }
+
+    static void writeLE16(DataOutputStream d, int v) throws IOException {
+        d.write(v & 0xff);
+        d.write((v >> 8) & 0xff);
     }
 
     static void writeLE(DataOutputStream d, int v) throws IOException {
