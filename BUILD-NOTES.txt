@@ -1,0 +1,55 @@
+Echo Strike 1.0 - build notes
+=============================
+
+Package:  com.yousef.echostrike
+Version:  1.0 (versionCode 1)
+minSdk 21 (Android 5.0), targetSdk 34
+No permissions at all. No dependencies beyond the Android framework.
+
+Toolchain used for 1.0
+----------------------
+JDK 17 (Temurin) for javac; Android build-tools 34.0.0 (aapt2, d8, zipalign, apksigner)
+and platform android-34 android.jar. No Gradle, no AndroidX, so the build is just
+aapt2 + javac + d8 + zipalign + apksigner.
+
+Build
+-----
+  ./build.sh
+Produces out/aligned.apk (unsigned, zipaligned).
+
+Sign (this is how 1.0 was signed)
+---------------------------------
+The release keystore is the one kept in the private Drive build folder for these apps,
+elena-release.jks, alias elena. The password is in KEYSTORE-README.txt in the same folder.
+
+  export KS_PASS="<store password from KEYSTORE-README.txt>"
+  apksigner sign --ks elena-release.jks --ks-key-alias elena \
+      --ks-pass env:KS_PASS --key-pass env:KS_PASS \
+      --min-sdk-version 21 --v1-signing-enabled true --v2-signing-enabled true \
+      --v3-signing-enabled true --out EchoStrike-1.1.apk out/aligned.apk
+  apksigner verify --verbose EchoStrike-1.1.apk
+
+Keep the same key for every future version or Android will refuse to install the update
+over the installed app.
+
+Code map
+--------
+src/com/yousef/echostrike/core/   simulation, all plain Java, testable off-device
+  Synth.java            oscillator/noise toolkit every sound is built from
+  SoundBank.java        the 18 sounds of the game, synthesised at startup
+  Mixer.java            stereo mixing, equal-power pan, distance volume + low pass
+  AudioScene.java       listener pose, looping emitters, one-shots
+  World.java            player, enemies, waves, weapons, what gets said
+  GestureController.java touch state machine
+src/com/yousef/echostrike/
+  AudioEngine.java      AudioTrack and the mixing thread
+  Speaker.java          text-to-speech wrapper with ducking
+  GameView.java         play surface, frame loop, HUD
+  MainActivity.java     menus, settings, pause, game over
+  Prefs.java            saved best wave, difficulty, voice speed, tutorial flag
+
+Known gaps
+----------
+Not run on a physical phone during development (no device and no emulator available), so the
+AudioTrack buffer size, TTS availability and real-world touch feel are unverified on hardware.
+The simulation, mixer and gestures are covered by the JVM tests in test/.
