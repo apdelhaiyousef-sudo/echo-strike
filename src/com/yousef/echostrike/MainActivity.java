@@ -1,9 +1,11 @@
 package com.yousef.echostrike;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.graphics.Color;
 import android.media.AudioManager;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -222,6 +224,15 @@ public class MainActivity extends Activity implements GameView.Listener {
         });
         body.addView(rg);
 
+        body.addView(bigButton("Turn TalkBack off for play", new View.OnClickListener() {
+            public void onClick(View v) {
+                speaker.say("Turn TalkBack off while you play. The game speaks everything itself, "
+                        + "and TalkBack would take the gestures.", true, null, null);
+                try {
+                    startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
+                } catch (Throwable ignored) { }
+            }
+        }));
         body.addView(bigButton("Play the tutorial again", new View.OnClickListener() {
             public void onClick(View v) {
                 prefs.resetTutorial();
@@ -329,6 +340,11 @@ public class MainActivity extends Activity implements GameView.Listener {
         game.applyDifficulty(prefs.difficulty());
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         speaker.stop();
+        if (talkbackOn()) {
+            speaker.say("TalkBack is on. Turn it off while you play: the game speaks everything "
+                    + "itself and TalkBack would take your gestures. You can do it from Settings.",
+                    true, null, null);
+        }
         game.startGame(tutorial);
     }
 
